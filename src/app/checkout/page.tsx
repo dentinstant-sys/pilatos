@@ -11,7 +11,7 @@ import { SHIPPING_OPTIONS, shippingPrice } from "@/lib/shipping";
 
 const field = "w-full rounded border border-neutral-300 bg-white px-3 py-2";
 const label = "mb-1 block text-sm font-medium";
-
+//final
 // Checkout: datos de envío y de facturación; el pago se hace en Bold (link de pago creado en /api/checkout/bold).
 // El carrito se vacía en /checkout/respuesta solo si el pago fue aprobado.
 export default function CheckoutPage() {
