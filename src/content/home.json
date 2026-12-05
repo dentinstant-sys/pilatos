@@ -1,50 +1,151 @@
 {
   "cinta": {
-    "desktop": [{ "img": "/images/home/cinta.jpg", "href": "/rastrea-guia", "alt": "Rastrea tu guía aquí" }],
-    "mobile": []
+    "desktop": [
+      {
+        "img": "/images/home/148f0823-c035-447b-8f71-b6c352273005___4d0795564d414d3a5107a506d8036392.png",
+        "href": "/rastrea-guia"
+      }
+    ],
+    "mobile": [
+      {
+        "img": "/images/home/df4b18a0-816e-4d9b-98bf-b0f574195925___5278206621d501fa11bc79fe8918f673.png",
+        "href": "/rastrea-guia"
+      }
+    ]
   },
   "hero": {
-    "desktop": [{ "img": "/images/home/hero-1.jpg", "href": "/productos?orden=descuento", "alt": "Black Days hasta 70% OFF" }],
+    "desktop": [
+      {
+        "img": "/images/home/hero-1.jpg",
+        "href": "/productos?orden=descuento",
+        "alt": "Black Days hasta 70% OFF"
+      }
+    ],
     "mobile": []
   },
   "descuento": {
-    "desktop": [{ "img": "/images/home/descuento.jpg", "href": "/productos", "alt": "Marcas exclusivas online" }],
-    "mobile": []
+    "desktop": [
+      {
+        "img": "/images/home/d94c2c3c-3a9a-4379-ad9e-51ffb533f620___404c324e5ddf14685d3177bed93a2f22.jpg",
+        "href": "/productos?orden=descuento",
+        "alt": "Banner secundario blackdays"
+      }
+    ],
+    "mobile": [
+      {
+        "img": "/images/home/f70e1f9b-cbbd-4ea0-83cd-658a1e5c07d2___b24f2c85ba90fc0281a65ba9a9569d9f.jpg",
+        "href": "/productos?orden=descuento",
+        "alt": "Banner secundario blackdays"
+      }
+    ]
   },
   "departamentos": {
     "desktop": [
-      { "img": "/images/home/dep-hombre.jpg", "href": "/productos", "alt": "Hombre" },
-      { "img": "/images/home/dep-mujer.jpg", "href": "/productos", "alt": "Mujer" }
+      {
+        "img": "/images/home/6a444588-5e0a-407a-bfe4-c317d2590ec3___dbdab31f4bb4d66d3c274ac95aa876a1.png",
+        "href": "/productos"
+      },
+      {
+        "img": "/images/home/786551ef-84b4-4da8-b916-bdee93e0597c___fb05ad509b4497fb5ba6bc7b6af87969.png",
+        "href": "/productos"
+      }
     ],
-    "mobile": []
+    "mobile": [
+      {
+        "img": "/images/home/f5918fdb-a8c5-403d-9fbc-be023ddfdd5f___2bcc27b1b6b8bd6d0d38c15b3e2d46cb.png",
+        "href": "/productos"
+      },
+      {
+        "img": "/images/home/c1547d14-3aeb-4d9d-ae9f-d9c3fa013d0b___db7c510b160820febed504e6775f2e17.png",
+        "href": "/productos"
+      }
+    ]
   },
   "categorias": {
     "desktop": [
-      { "img": "/images/home/cat-accesorios.jpg", "href": "/productos?categoria=Gorras,Morrales,Medias,Billeteras,Gorros,Otros%20Accesorios", "alt": "Accesorios" },
-      { "img": "/images/home/cat-buzos.png", "href": "/productos?categoria=Buzos,Chaquetas", "alt": "Buzos y Chaquetas" },
-      { "img": "/images/home/cat-camisetas.jpg", "href": "/productos?categoria=Camisetas,Polos", "alt": "Camisetas" },
-      { "img": "/images/home/cat-jeans.jpg", "href": "/productos?categoria=Jeans", "alt": "Jeans" },
-      { "img": "/images/home/cat-tenis.jpg", "href": "/productos?categoria=Tenis", "alt": "Tenis" }
+      {
+        "img": "/images/home/421020f6-1a64-4d0c-ae75-f61e79e6f169___7f3fb2036aeed44657400bd4d48a2e67.png",
+        "href": "/productos?categoria=Gorras,Morrales,Medias,Billeteras,Gorros,Otros%20Accesorios"
+      },
+      {
+        "img": "/images/home/e831bfec-4ce4-49d3-8ea4-9be880ecd108___f229a4996b9bdeef2aa9d8e1ec1f24d7.png",
+        "href": "/productos?categoria=Buzos,Chaquetas"
+      },
+      {
+        "img": "/images/home/058660fb-969c-4b50-b5a5-f42c1f218929___438e655f8fc2bd9f08dfe9e5e7236fe2.png",
+        "href": "/productos?categoria=Camisetas,Polos"
+      },
+      {
+        "img": "/images/home/f087a53d-099a-4890-abfb-75e04e2ae294___458c5fe773136e24580a7e55b8b3d2dd.png",
+        "href": "/productos?categoria=Jeans"
+      },
+      {
+        "img": "/images/home/b79cb876-279e-4bd2-a85d-f7430e55dd67___5ef31e437232c255cd53e7e0337d1a95.png",
+        "href": "/productos?categoria=Tenis"
+      }
     ],
-    "mobile": []
+    "mobile": [
+      {
+        "img": "/images/home/421020f6-1a64-4d0c-ae75-f61e79e6f169___7f3fb2036aeed44657400bd4d48a2e67.png",
+        "href": "/productos?categoria=Gorras,Morrales,Medias,Billeteras,Gorros,Otros%20Accesorios"
+      },
+      {
+        "img": "/images/home/f3b6bd7a-7612-49fe-a97e-93f37651cf71___bfab865b4332627473e02ac6429d952c.png",
+        "href": "/productos?categoria=Buzos,Chaquetas"
+      },
+      {
+        "img": "/images/home/5abe9408-9f38-48be-8317-41ec10445c53___fc2493eacaad23c895a7e6c75a18019f.png",
+        "href": "/productos?categoria=Camisetas,Polos"
+      }
+    ]
   },
   "tituloLooks": "Xmas Market, new addictions",
   "promesas": [
-    { "img": "/images/home/promesa-rastrea.png", "href": "/rastrea-guia", "texto": "Rastrea tu pedido aquí" },
-    { "img": "/images/home/promesa-entregas.png", "href": "/productos", "texto": "Envíos gratis a partir de $400.000" },
-    { "img": "/images/home/promesa-cambios.png", "href": "/reversso", "texto": "Haz tus cambios y devoluciones aquí" }
+    {
+      "img": "/images/home/Rastrea.png",
+      "href": "/rastrea-guia",
+      "texto": "Rastrea tu pedido aquí"
+    },
+    {
+      "img": "/images/home/Entregas.png",
+      "href": "/productos",
+      "texto": "Envíos gratis a partir de $400.000"
+    },
+    {
+      "img": "/images/home/Cambios-2.png",
+      "href": "/reversso",
+      "texto": "Haz tus cambios y devoluciones aquí"
+    }
   ],
   "tituloMarcas": "MARCAS DESTACADAS",
   "marcas": {
     "desktop": [
-      { "img": "/images/home/marca-oakley.jpg", "href": "/productos?marca=Oakley", "alt": "Oakley" },
-      { "img": "/images/home/marca-replay.jpg", "href": "/productos?marca=Replay", "alt": "Replay" },
-      { "img": "/images/home/marca-diesel.png", "href": "/productos?marca=Diesel", "alt": "Diesel" }
+      {
+        "img": "/images/home/marca-oakley.jpg",
+        "href": "/productos?marca=Oakley",
+        "alt": "Oakley"
+      },
+      {
+        "img": "/images/home/marca-replay.jpg",
+        "href": "/productos?marca=Replay",
+        "alt": "Replay"
+      },
+      {
+        "img": "/images/home/marca-diesel.png",
+        "href": "/productos?marca=Diesel",
+        "alt": "Diesel"
+      }
     ],
     "mobile": []
   },
   "devolucion": {
-    "desktop": [{ "img": "/images/home/devolucion.png", "href": "/reversso", "alt": "Cambios y devoluciones" }],
+    "desktop": [
+      {
+        "img": "/images/home/devolucion.png",
+        "href": "/reversso",
+        "alt": "Cambios y devoluciones"
+      }
+    ],
     "mobile": []
   },
   "h1": "Pilatos: tienda online de ropa, calzado y accesorios de marca",
