@@ -5,6 +5,8 @@ import { db } from "@/lib/firebase";
 import { checkCoupon } from "@/lib/coupons";
 import { applyDiscount, normalizeEmail } from "@/lib/discount";
 import { ciudadValida, documentoValido } from "@/lib/geo";
+import { sendEmail } from "@/lib/email";
+import { buildOrderEmail } from "@/lib/order-email";
 import { findShipping, shippingPrice } from "@/lib/shipping";
 import { doc, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
 
@@ -14,7 +16,7 @@ const BOLD_URL = "https://integrations.api.bold.co/online/link/v1";
 
 export async function POST(req: NextRequest) {
   try {
-    const apiKey = process.env.BOLD_API_KEY;
+    const apiKey = process.env.BOLD_API_KEY?.trim(); // trim: un espacio o salto de línea al pegar el secreto hace que Bold responda 403
     if (!apiKey) {
       console.error("Falta BOLD_API_KEY en .env.local");
       return NextResponse.json({ error: "Pagos no configurados" }, { status: 500 });
@@ -67,23 +69,39 @@ export async function POST(req: NextRequest) {
     // Bold solo acepta callbacks https: en localhost se omite y, tras pagar, el cliente se queda en la página de Bold
     const callback = origin.startsWith("https://") ? `${origin}/checkout/respuesta?orderId=${orderId}` : undefined;
 
-    const res = await fetch(BOLD_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `x-api-key ${apiKey}` },
-      body: JSON.stringify({
-        amount_type: "CLOSE",
-        amount: { currency: "COP", total_amount: total, tip_amount: 0 },
-        description: `Pedido ${orderId} (${items.length} ${items.length === 1 ? "producto" : "productos"})`,
-        ...(callback && { callback_url: callback }),
-        ...(email && { payer_email: email }),
-      }),
-    });
+    const createLink = (withCallback: boolean) =>
+      fetch(BOLD_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `x-api-key ${apiKey}` },
+        body: JSON.stringify({
+          amount_type: "CLOSE",
+          amount: { currency: "COP", total_amount: total, tip_amount: 0 },
+          description: `Pedido ${orderId} (${items.length} ${items.length === 1 ? "producto" : "productos"})`,
+          ...(withCallback && callback && { callback_url: callback }),
+          ...(email && { payer_email: email }),
+        }),
+      });
+
+    let res = await createLink(true);
+    // En local no se manda callback_url y funciona; si en producción Bold responde 403 con él, se reintenta sin él para saber
+    // si el problema es la URL de retorno (el pago funciona igual, pero el cliente no vuelve solo a /checkout/respuesta)
+    if (res.status === 403 && callback) {
+      console.warn("Bold respondió 403 con callback_url:", callback, "- se reintenta sin callback_url");
+      const retry = await createLink(false);
+      if (retry.ok) console.warn("Con callback_url Bold rechaza; sin él funciona. Revisa el dominio de retorno en tu cuenta de Bold.");
+      res = retry;
+    }
 
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       console.error("Error de Bold API:", res.status, JSON.stringify(data));
+      const rejected = res.status === 401 || res.status === 403;
       return NextResponse.json(
-        { error: data.errors?.[0]?.message || data.message || "Error al conectar con Bold" },
+        {
+          error: rejected
+            ? "Bold rechazó las credenciales de pago. Revisa la llave BOLD_API_KEY del servidor."
+            : data.errors?.[0]?.message || data.message || "Error al conectar con Bold",
+        },
         { status: 502 },
       );
     }
@@ -126,6 +144,11 @@ export async function POST(req: NextRequest) {
       console.error("No se pudo guardar el pedido en Firestore:", err);
       return NextResponse.json({ error: "No se pudo registrar el pedido. Inténtalo de nuevo." }, { status: 500 });
     }
+
+    // Correo de confirmación con el resumen y el enlace de pago. Si falla, la compra sigue igual.
+    await sendEmail(
+      buildOrderEmail({ orderId, cliente, items, subtotal, descuento, envio, total, cupon, payUrl: url }),
+    );
 
     return NextResponse.json({ url, orderId });
   } catch (err) {

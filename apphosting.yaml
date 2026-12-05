@@ -13,6 +13,21 @@ env:
     availability:
       - RUNTIME
 
+  # Correo de confirmación de pedidos (Resend). Descomenta cuando hayas creado el secreto:
+  #   firebase apphosting:secrets:set RESEND_API_KEY --project pilatos-28
+  # - variable: RESEND_API_KEY
+  #   secret: RESEND_API_KEY
+  #   availability:
+  #     - RUNTIME
+  # - variable: EMAIL_FROM
+  #   value: Pilatos <pedidos@TU-DOMINIO>
+  #   availability:
+  #     - RUNTIME
+  # - variable: ORDER_NOTIFY_EMAIL
+  #   value: tu-correo@ejemplo.com
+  #   availability:
+  #     - RUNTIME
+
   # URL pública de la tienda (https). Descomenta y pon la tuya para que Bold devuelva al cliente a /checkout/respuesta
   # - variable: NEXT_PUBLIC_SITE_URL
   #   value: https://TU-DOMINIO
