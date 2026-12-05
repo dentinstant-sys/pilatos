@@ -23,7 +23,6 @@
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
-    "cheerio": "^1.0.0",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",

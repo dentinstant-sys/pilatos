@@ -1,7 +1,7 @@
 // Trae los banners ACTUALES de la home de pilatos.com (versión escritorio y móvil), descarga las imágenes a
 // public/images/home/ y actualiza src/content/home.json. La home de la tienda se lee de ese archivo.
 //
-// Requiere cheerio:   npm i -D cheerio
+// Requiere cheerio (solo para este script, no se instala en producción):   npm i --no-save cheerio
 // Uso:
 //   npm run home:sync
 //   npm run home:sync -- --dry                      # solo muestra lo que encontró, sin descargar ni escribir
@@ -16,7 +16,7 @@ let cheerio;
 try {
   cheerio = await import("cheerio");
 } catch {
-  console.error("Falta cheerio. Instálalo con:  npm i -D cheerio");
+  console.error("Falta cheerio. Instálalo con:  npm i --no-save cheerio");
   process.exit(1);
 }
 
