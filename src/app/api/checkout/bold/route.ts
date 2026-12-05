@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAllProducts } from "@/lib/products";
 import { priceOrder } from "@/lib/order";
-import { getServerDb } from "@/lib/firebase-server";
+import { db } from "@/lib/firebase";
 import { checkCoupon } from "@/lib/coupons";
 import { applyDiscount, normalizeEmail } from "@/lib/discount";
 import { ciudadValida, documentoValido } from "@/lib/geo";
 import { findShipping, shippingPrice } from "@/lib/shipping";
-import { doc, serverTimestamp, setDoc } from "firebase/firestore";
+import { doc, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
 
 const clean = (v: unknown, max = 200) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
@@ -50,17 +50,10 @@ export async function POST(req: NextRequest) {
     const email = cliente.correo;
 
     // El descuento de bienvenida se valida y se calcula aquí; el navegador solo manda el código
-    let sdb;
-    try {
-      sdb = await getServerDb();
-    } catch (err) {
-      console.error("Firestore del servidor no disponible:", err);
-      return NextResponse.json({ error: "El servidor no está configurado para registrar pedidos" }, { status: 500 });
-    }
     let cupon: string | undefined;
     let descuento = 0;
     if (clean(body?.cupon, 40)) {
-      const c = await checkCoupon(sdb, body.cupon, email);
+      const c = await checkCoupon(db, body.cupon);
       if (!c.ok) return NextResponse.json({ error: c.error }, { status: 400 });
       cupon = c.codigo;
       descuento = applyDiscount(subtotal, c.porcentaje);
@@ -101,9 +94,19 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "No se pudo generar el enlace de pago" }, { status: 500 });
     }
 
+    // El cupón se consume ahora. Las reglas de Firestore solo dejan pasarlo de no usado a usado, así que si dos
+    // pagos intentan usar el mismo código a la vez, solo uno lo consigue.
+    if (cupon) {
+      try {
+        await updateDoc(doc(db, "cupones", cupon), { usado: true, usadoEn: serverTimestamp(), pedido: orderId });
+      } catch {
+        return NextResponse.json({ error: "Este código ya fue usado" }, { status: 400 });
+      }
+    }
+
     // Se registra el pedido como Pendiente para que aparezca en el panel de administración
     try {
-      await setDoc(doc(sdb, "pedidos", orderId), {
+      await setDoc(doc(db, "pedidos", orderId), {
         orderId,
         cliente,
         items,

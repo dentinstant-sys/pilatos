@@ -2,9 +2,9 @@ import { getApp, getApps, initializeApp } from "firebase/app";
 import { getAuth, signInWithEmailAndPassword } from "firebase/auth";
 import { getFirestore, type Firestore } from "firebase/firestore";
 
-// Firestore con la identidad del servidor (solo se usa en rutas /api). Las reglas dejan escribir pedidos, cupones y suscriptores
-// únicamente a esta cuenta, así que nadie puede crearlos desde el navegador. Usa un usuario de Firebase Authentication
-// (puede ser el mismo del admin) en SERVER_EMAIL / SERVER_PASSWORD de .env.local.
+// Firestore con la identidad del servidor. Solo lo usa el webhook de Bold (/api/webhooks/bold) para marcar pedidos como
+// pagados, algo que las reglas permiten únicamente al admin. El resto de la tienda (checkout, cupones, suscripción) no lo necesita.
+// Usa un usuario de Firebase Authentication de admin en SERVER_EMAIL / SERVER_PASSWORD.
 const NAME = "servidor";
 let ready: Promise<Firestore> | null = null;
 

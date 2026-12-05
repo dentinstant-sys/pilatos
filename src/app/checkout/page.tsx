@@ -48,7 +48,7 @@ export default function CheckoutPage() {
       const res = await fetch("/api/checkout/cupon", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ codigo, correo }),
+        body: JSON.stringify({ codigo }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) setApplied(data);
@@ -115,10 +115,7 @@ export default function CheckoutPage() {
             autoComplete="email"
             className={field}
             value={correo}
-            onChange={(e) => {
-              setCorreo(e.target.value);
-              setApplied(null);
-            }}
+            onChange={(e) => setCorreo(e.target.value)}
           />
         </div>
 
@@ -211,13 +208,12 @@ export default function CheckoutPage() {
               aria-label="Código de descuento"
               className="w-full rounded border border-neutral-300 px-3 py-2 uppercase"
             />
-            <button type="button" onClick={applyCoupon} disabled={!codigo.trim() || !correo.trim()} className="border border-black px-4 text-sm font-semibold disabled:opacity-40">
+            <button type="button" onClick={applyCoupon} disabled={!codigo.trim()} className="border border-black px-4 text-sm font-semibold disabled:opacity-40">
               Aplicar
             </button>
           </div>
-          {applied && <p role="status" className="mt-1 text-emerald-700">Código aplicado: {applied.porcentaje}% de descuento en tu primera compra.</p>}
+          {applied && <p role="status" className="mt-1 text-emerald-700">Código aplicado: {applied.porcentaje}% de descuento.</p>}
           {couponMsg && <p role="alert" className="mt-1 text-red-600">{couponMsg}</p>}
-          {!correo.trim() && codigo.trim() && <p className="mt-1 text-neutral-500">Escribe tu correo para validar el código.</p>}
         </div>
 
         {error && <p role="alert" className="text-sm text-red-600">{error}</p>}

@@ -1,7 +1,7 @@
 import { randomInt } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { doc, getDoc, serverTimestamp, writeBatch } from "firebase/firestore";
-import { getServerDb } from "@/lib/firebase-server";
+import { db } from "@/lib/firebase";
 import { COUPON_PREFIX, WELCOME_PERCENT, isEmail, normalizeEmail } from "@/lib/discount";
 
 const clean = (v: unknown, max = 80) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -19,22 +19,21 @@ export async function POST(req: NextRequest) {
   if (!isEmail(correo)) return NextResponse.json({ error: "Correo inválido" }, { status: 400 });
 
   try {
-    const db = await getServerDb();
-    const subRef = doc(db, "suscriptores", correo);
-    const existing = await getDoc(subRef);
-    if (existing.exists()) {
-      const codigo = String(existing.data().codigo);
-      const cupon = await getDoc(doc(db, "cupones", codigo));
-      return NextResponse.json({ yaSuscrito: true, usado: cupon.data()?.usado === true, codigo, porcentaje: WELCOME_PERCENT });
-    }
-
     let codigo = newCode();
     for (let i = 0; i < 3 && (await getDoc(doc(db, "cupones", codigo))).exists(); i++) codigo = newCode();
 
+    // Las reglas de Firestore solo dejan crear el documento del suscriptor una vez: si el correo ya existe, el lote falla
     const batch = writeBatch(db);
-    batch.set(subRef, { nombre, apellido, telefono, correo, codigo, creadoEn: serverTimestamp() });
-    batch.set(doc(db, "cupones", codigo), { codigo, correo, porcentaje: WELCOME_PERCENT, usado: false, creadoEn: serverTimestamp() });
-    await batch.commit();
+    batch.set(doc(db, "suscriptores", correo), { nombre, apellido, telefono, correo, codigo, creadoEn: serverTimestamp() });
+    batch.set(doc(db, "cupones", codigo), { codigo, porcentaje: WELCOME_PERCENT, usado: false, creadoEn: serverTimestamp() });
+    try {
+      await batch.commit();
+    } catch (e) {
+      if ((e as { code?: string }).code === "permission-denied") {
+        return NextResponse.json({ yaSuscrito: true, porcentaje: WELCOME_PERCENT });
+      }
+      throw e;
+    }
     return NextResponse.json({ codigo, porcentaje: WELCOME_PERCENT });
   } catch (e) {
     console.error("Error en newsletter:", e);

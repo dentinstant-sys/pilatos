@@ -8,7 +8,7 @@ import styles from "./Footer.module.css";
 export function NewsletterForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<{ codigo: string; yaSuscrito?: boolean; usado?: boolean } | null>(null);
+  const [result, setResult] = useState<{ codigo?: string; yaSuscrito?: boolean } | null>(null);
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -28,7 +28,7 @@ export function NewsletterForm() {
         }),
       });
       const data = await res.json().catch(() => ({}));
-      if (res.ok && data.codigo) {
+      if (res.ok && (data.codigo || data.yaSuscrito)) {
         setResult(data);
         formEl.reset();
       } else {
@@ -70,9 +70,9 @@ export function NewsletterForm() {
       {error && <p className={styles.ok} role="alert" style={{ color: "#c00" }}>{error}</p>}
       {result && (
         <p className={styles.ok} role="status">
-          {result.usado
-            ? "Ya estabas suscrito y tu código de bienvenida ya fue usado."
-            : <>{result.yaSuscrito ? "Ya estabas suscrito. " : "¡Gracias! "}Tu código del 10% de descuento en tu primera compra es <strong>{result.codigo}</strong>. Úsalo en el pago con el mismo correo.</>}
+          {result.codigo
+            ? <>¡Gracias! Tu código del 10% de descuento es <strong>{result.codigo}</strong>. Guárdalo: lo usas una sola vez en el pago.</>
+            : "Este correo ya está suscrito. Usa el código que recibiste al inscribirte."}
         </p>
       )}
     </form>

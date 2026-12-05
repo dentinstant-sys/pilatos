@@ -71,9 +71,6 @@ export async function POST(req: NextRequest) {
         actualizadoEn: serverTimestamp(),
         ...(typeof data.payment_id === "string" && { boldPaymentId: data.payment_id }),
       });
-      if (nextState === "Pagado" && typeof o.cupon === "string") {
-        await updateDoc(doc(db, "cupones", o.cupon), { usado: true, usadoEn: serverTimestamp(), pedido: order.id });
-      }
     }
     return NextResponse.json({ ok: true, pedido: order.id, estado: allowed ? nextState : o.estado });
   } catch (e) {
