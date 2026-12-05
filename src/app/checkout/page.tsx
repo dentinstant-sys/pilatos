@@ -6,21 +6,31 @@ import { useCart } from "@/store/cart-store";
 import { countItems, subtotal } from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
 import { applyDiscount } from "@/lib/discount";
+import { DEPARTAMENTOS, DOC_TYPES, ciudadesDe } from "@/lib/geo";
+import { SHIPPING_OPTIONS, shippingPrice } from "@/lib/shipping";
 
-// Checkout: el formulario de envío se mantiene y el pago se hace en Bold (link de pago creado en /api/checkout/bold).
+const field = "w-full rounded border border-neutral-300 bg-white px-3 py-2";
+const label = "mb-1 block text-sm font-medium";
+
+// Checkout: datos de envío y de facturación; el pago se hace en Bold (link de pago creado en /api/checkout/bold).
 // El carrito se vacía en /checkout/respuesta solo si el pago fue aprobado.
 export default function CheckoutPage() {
   const { items } = useCart();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [correo, setCorreo] = useState("");
+  const [departamento, setDepartamento] = useState("");
+  const [ciudad, setCiudad] = useState("");
+  const [envioId, setEnvioId] = useState(SHIPPING_OPTIONS[0].id);
   const [codigo, setCodigo] = useState("");
   const [applied, setApplied] = useState<{ codigo: string; porcentaje: number } | null>(null);
   const [couponMsg, setCouponMsg] = useState<string | null>(null);
 
   const sub = subtotal(items);
   const discount = applied ? applyDiscount(sub, applied.porcentaje) : 0;
-  const payTotal = sub - discount;
+  const envio = SHIPPING_OPTIONS.find((o) => o.id === envioId) ?? SHIPPING_OPTIONS[0];
+  const shipping = shippingPrice(envio, sub);
+  const payTotal = sub - discount + shipping;
 
   if (items.length === 0) {
     return (
@@ -57,15 +67,20 @@ export default function CheckoutPage() {
       const res = await fetch("/api/checkout/bold", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        // Solo se envían SKU y cantidades: el precio lo calcula el servidor
+        // Solo se envían SKU y cantidades: el precio, el descuento y el envío los calcula el servidor
         body: JSON.stringify({
           items: items.map((i) => ({ skuId: i.skuId, quantity: i.quantity })),
           cupon: applied?.codigo,
+          envio: envioId,
           cliente: {
             nombre: String(form.get("nombre") ?? ""),
             correo: String(form.get("correo") ?? ""),
+            documentoTipo: String(form.get("documentoTipo") ?? ""),
+            documento: String(form.get("documento") ?? ""),
+            departamento,
+            ciudad,
             direccion: String(form.get("direccion") ?? ""),
-            ciudad: String(form.get("ciudad") ?? ""),
+            direccionExtra: String(form.get("direccionExtra") ?? ""),
           },
         }),
       });
@@ -85,30 +100,113 @@ export default function CheckoutPage() {
     <main className="mx-auto grid max-w-screen-lg gap-10 px-4 py-8 md:grid-cols-2">
       <form className="space-y-4" onSubmit={pay}>
         <h1 className="text-2xl font-semibold">Datos de envío</h1>
-        {[
-          { name: "nombre", label: "Nombre completo", type: "text", autoComplete: "name" },
-          { name: "correo", label: "Correo electrónico", type: "email", autoComplete: "email" },
-          { name: "direccion", label: "Dirección", type: "text", autoComplete: "street-address" },
-          { name: "ciudad", label: "Ciudad", type: "text", autoComplete: "address-level2" },
-        ].map((f) => (
-          <label key={f.name} className="block text-sm">
-            <span className="mb-1 block font-medium">{f.label}</span>
-            <input
+
+        <div>
+          <label className={label} htmlFor="nombre">Nombre completo</label>
+          <input id="nombre" required name="nombre" type="text" autoComplete="name" className={field} />
+        </div>
+        <div>
+          <label className={label} htmlFor="correo">Correo electrónico</label>
+          <input
+            id="correo"
+            required
+            name="correo"
+            type="email"
+            autoComplete="email"
+            className={field}
+            value={correo}
+            onChange={(e) => {
+              setCorreo(e.target.value);
+              setApplied(null);
+            }}
+          />
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-[1fr_1.4fr]">
+          <div>
+            <label className={label} htmlFor="documentoTipo">Tipo de documento</label>
+            <select id="documentoTipo" required name="documentoTipo" defaultValue="CC" className={field}>
+              {DOC_TYPES.map((t) => (
+                <option key={t.id} value={t.id}>{t.id} · {t.label}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className={label} htmlFor="documento">Número de documento</label>
+            <input id="documento" required name="documento" type="text" inputMode="text" minLength={5} maxLength={20} pattern="[A-Za-z0-9\-]{5,20}" title="Entre 5 y 20 letras o números" className={field} />
+          </div>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className={label} htmlFor="departamento">Departamento</label>
+            <select
+              id="departamento"
               required
-              name={f.name}
-              type={f.type}
-              autoComplete={f.autoComplete}
-              className="w-full rounded border border-neutral-300 px-3 py-2"
-              {...(f.name === "correo" ? { value: correo, onChange: (e: React.ChangeEvent<HTMLInputElement>) => { setCorreo(e.target.value); setApplied(null); } } : {})}
-            />
-          </label>
-        ))}
+              value={departamento}
+              onChange={(e) => {
+                setDepartamento(e.target.value);
+                setCiudad("");
+              }}
+              className={field}
+            >
+              <option value="">Selecciona…</option>
+              {DEPARTAMENTOS.map((d) => (
+                <option key={d}>{d}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className={label} htmlFor="ciudad">Ciudad</label>
+            <select id="ciudad" required value={ciudad} onChange={(e) => setCiudad(e.target.value)} disabled={!departamento} className={`${field} disabled:bg-neutral-100`}>
+              <option value="">{departamento ? "Selecciona…" : "Elige un departamento"}</option>
+              {ciudadesDe(departamento).map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label className={label} htmlFor="direccion">Dirección</label>
+          <input id="direccion" required name="direccion" type="text" autoComplete="address-line1" placeholder="Calle 10 # 20-30" className={field} />
+        </div>
+        <div>
+          <label className={label} htmlFor="direccionExtra">Descripción adicional <span className="font-normal text-neutral-500">(opcional)</span></label>
+          <input id="direccionExtra" name="direccionExtra" type="text" maxLength={200} autoComplete="address-line2" placeholder="Apartamento, torre, casa, referencias de ubicación" className={field} />
+        </div>
+
+        <fieldset>
+          <legend className={label}>Opciones de envío</legend>
+          <div className="space-y-2">
+            {SHIPPING_OPTIONS.map((o) => {
+              const price = shippingPrice(o, sub);
+              return (
+                <label key={o.id} className={`flex cursor-pointer items-center justify-between gap-4 rounded border px-3 py-3 text-sm ${envioId === o.id ? "border-black" : "border-neutral-300"}`}>
+                  <span className="flex items-center gap-3">
+                    <input type="radio" name="envio" value={o.id} checked={envioId === o.id} onChange={() => setEnvioId(o.id)} />
+                    <span>
+                      <span className="block font-medium">{o.nombre}</span>
+                      <span className="block text-neutral-500">Entrega en {o.dias}</span>
+                    </span>
+                  </span>
+                  <span className="font-medium">{price === 0 ? "Gratis" : formatPrice(price)}</span>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+
         <div className="text-sm">
           <span className="mb-1 block font-medium">Código de descuento</span>
           <div className="flex gap-2">
             <input
               value={codigo}
-              onChange={(e) => { setCodigo(e.target.value); setApplied(null); setCouponMsg(null); }}
+              onChange={(e) => {
+                setCodigo(e.target.value);
+                setApplied(null);
+                setCouponMsg(null);
+              }}
               placeholder="PILATOS10-XXXXXX"
               aria-label="Código de descuento"
               className="w-full rounded border border-neutral-300 px-3 py-2 uppercase"
@@ -121,15 +219,16 @@ export default function CheckoutPage() {
           {couponMsg && <p role="alert" className="mt-1 text-red-600">{couponMsg}</p>}
           {!correo.trim() && codigo.trim() && <p className="mt-1 text-neutral-500">Escribe tu correo para validar el código.</p>}
         </div>
+
         {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
         <button
           type="submit"
           disabled={loading}
           className="w-full bg-black px-6 py-3 text-sm font-semibold uppercase tracking-wide text-white disabled:opacity-50"
         >
-          {loading ? "Procesando pago..." : `Pagar ${formatPrice(payTotal)} con Bold`}
+          {loading ? "Procesando…" : "Ir al pago"}
         </button>
-        <p className="text-xs text-neutral-500">Serás redirigido a Bold para completar el pago de forma segura.</p>
+        <p className="text-xs text-neutral-500">Total a pagar: {formatPrice(payTotal)}. Serás redirigido a Bold para completar el pago de forma segura.</p>
       </form>
 
       <section aria-label="Resumen del pedido">
@@ -147,16 +246,14 @@ export default function CheckoutPage() {
             </li>
           ))}
         </ul>
-        {discount > 0 && (
-          <>
-            <p className="mt-4 flex justify-between border-t border-neutral-200 pt-4 text-sm"><span>Subtotal</span><span>{formatPrice(sub)}</span></p>
-            <p className="flex justify-between py-1 text-sm text-emerald-700"><span>Descuento {applied?.porcentaje}%</span><span>-{formatPrice(discount)}</span></p>
-          </>
-        )}
-        <p className={`flex justify-between pt-4 font-semibold ${discount > 0 ? "" : "mt-4 border-t border-neutral-200"}`}>
-          <span>Total</span>
-          <span>{formatPrice(payTotal)}</span>
-        </p>
+        <div className="mt-4 space-y-1 border-t border-neutral-200 pt-4 text-sm">
+          <p className="flex justify-between"><span>Subtotal</span><span>{formatPrice(sub)}</span></p>
+          {discount > 0 && (
+            <p className="flex justify-between text-emerald-700"><span>Descuento {applied?.porcentaje}%</span><span>-{formatPrice(discount)}</span></p>
+          )}
+          <p className="flex justify-between"><span>Envío ({envio.dias})</span><span>{shipping === 0 ? "Gratis" : formatPrice(shipping)}</span></p>
+          <p className="flex justify-between pt-2 text-base font-semibold"><span>Total</span><span>{formatPrice(payTotal)}</span></p>
+        </div>
       </section>
     </main>
   );

@@ -1,0 +1,33 @@
+# Configuración de Firebase App Hosting para la tienda.
+# Los secretos se crean ANTES de hacer push (ver comandos en la conversación):
+#   firebase apphosting:secrets:set BOLD_API_KEY
+#   firebase apphosting:secrets:set SERVER_EMAIL
+#   firebase apphosting:secrets:set SERVER_PASSWORD
+runConfig:
+  cpu: 1
+  memoryMiB: 512
+  maxInstances: 2
+
+env:
+  # Bold: llave de identidad (la misma que usas en .env.local)
+  - variable: BOLD_API_KEY
+    secret: BOLD_API_KEY
+    availability:
+      - RUNTIME
+
+  # Usuario de Firebase Authentication con el que el servidor crea pedidos, cupones y suscriptores
+  - variable: SERVER_EMAIL
+    secret: SERVER_EMAIL
+    availability:
+      - RUNTIME
+  - variable: SERVER_PASSWORD
+    secret: SERVER_PASSWORD
+    availability:
+      - RUNTIME
+
+  # URL pública de la tienda (https). Descomenta y pon la tuya para que Bold devuelva al cliente a /checkout/respuesta
+  # - variable: NEXT_PUBLIC_SITE_URL
+  #   value: https://TU-DOMINIO
+  #   availability:
+  #     - BUILD
+  #     - RUNTIME

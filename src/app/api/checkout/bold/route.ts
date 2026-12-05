@@ -4,6 +4,8 @@ import { priceOrder } from "@/lib/order";
 import { getServerDb } from "@/lib/firebase-server";
 import { checkCoupon } from "@/lib/coupons";
 import { applyDiscount, normalizeEmail } from "@/lib/discount";
+import { ciudadValida, documentoValido } from "@/lib/geo";
+import { findShipping, shippingPrice } from "@/lib/shipping";
 import { doc, serverTimestamp, setDoc } from "firebase/firestore";
 
 const clean = (v: unknown, max = 200) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -27,12 +29,24 @@ export async function POST(req: NextRequest) {
     const cliente = {
       nombre: clean(body?.cliente?.nombre),
       correo: normalizeEmail(body?.cliente?.correo),
-      direccion: clean(body?.cliente?.direccion),
+      documentoTipo: clean(body?.cliente?.documentoTipo, 5),
+      documento: clean(body?.cliente?.documento, 20),
+      departamento: clean(body?.cliente?.departamento),
       ciudad: clean(body?.cliente?.ciudad),
+      direccion: clean(body?.cliente?.direccion),
+      ...(clean(body?.cliente?.direccionExtra, 200) && { direccionExtra: clean(body?.cliente?.direccionExtra, 200) }),
     };
-    if (!cliente.nombre || !cliente.correo || !cliente.direccion || !cliente.ciudad) {
+    if (!cliente.nombre || !cliente.correo || !cliente.direccion) {
       return NextResponse.json({ error: "Completa todos los datos de envío" }, { status: 400 });
     }
+    if (!documentoValido(cliente.documentoTipo, cliente.documento)) {
+      return NextResponse.json({ error: "Revisa el tipo y el número de documento" }, { status: 400 });
+    }
+    if (!ciudadValida(cliente.departamento, cliente.ciudad)) {
+      return NextResponse.json({ error: "Selecciona un departamento y una ciudad válidos" }, { status: 400 });
+    }
+    const envioOpt = findShipping(body?.envio);
+    if (!envioOpt) return NextResponse.json({ error: "Selecciona una opción de envío" }, { status: 400 });
     const email = cliente.correo;
 
     // El descuento de bienvenida se valida y se calcula aquí; el navegador solo manda el código
@@ -51,7 +65,9 @@ export async function POST(req: NextRequest) {
       cupon = c.codigo;
       descuento = applyDiscount(subtotal, c.porcentaje);
     }
-    const total = subtotal - descuento;
+    // El envío se decide aquí con el subtotal de productos (antes del descuento)
+    const envio = { id: envioOpt.id, nombre: envioOpt.nombre, dias: envioOpt.dias, precio: shippingPrice(envioOpt, subtotal) };
+    const total = subtotal - descuento + envio.precio;
     const orderId = `PT-${Date.now()}`;
 
     const origin = process.env.NEXT_PUBLIC_SITE_URL ?? req.nextUrl.origin;
@@ -93,6 +109,7 @@ export async function POST(req: NextRequest) {
         items,
         subtotal,
         descuento,
+        envio,
         ...(cupon && { cupon }),
         total,
         metodoPago: "Bold",
