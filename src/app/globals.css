@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+/* Fuente de iconos del tema original (carrito \e902, usuario \e921) */
+@font-face {
+  font-family: icomoon;
+  src: url("/fonts/icomoon.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background: #fff;
+  color: #171717;
+}

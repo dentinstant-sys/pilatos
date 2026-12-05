@@ -1,0 +1,115 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getAllProducts } from "@/lib/products";
+import { priceOrder } from "@/lib/order";
+import { getServerDb } from "@/lib/firebase-server";
+import { checkCoupon } from "@/lib/coupons";
+import { applyDiscount, normalizeEmail } from "@/lib/discount";
+import { doc, serverTimestamp, setDoc } from "firebase/firestore";
+
+const clean = (v: unknown, max = 200) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+
+const BOLD_URL = "https://integrations.api.bold.co/online/link/v1";
+
+export async function POST(req: NextRequest) {
+  try {
+    const apiKey = process.env.BOLD_API_KEY;
+    if (!apiKey) {
+      console.error("Falta BOLD_API_KEY en .env.local");
+      return NextResponse.json({ error: "Pagos no configurados" }, { status: 500 });
+    }
+
+    const body = await req.json().catch(() => null);
+    // El total se recalcula aquí con el catálogo: lo que mande el navegador solo se usa para saber qué SKU y cuántos
+    const priced = priceOrder(body?.items, await getAllProducts());
+    if (!priced.ok) return NextResponse.json({ error: priced.error }, { status: 400 });
+    const { total: subtotal, items } = priced.order;
+
+    const cliente = {
+      nombre: clean(body?.cliente?.nombre),
+      correo: normalizeEmail(body?.cliente?.correo),
+      direccion: clean(body?.cliente?.direccion),
+      ciudad: clean(body?.cliente?.ciudad),
+    };
+    if (!cliente.nombre || !cliente.correo || !cliente.direccion || !cliente.ciudad) {
+      return NextResponse.json({ error: "Completa todos los datos de envío" }, { status: 400 });
+    }
+    const email = cliente.correo;
+
+    // El descuento de bienvenida se valida y se calcula aquí; el navegador solo manda el código
+    let sdb;
+    try {
+      sdb = await getServerDb();
+    } catch (err) {
+      console.error("Firestore del servidor no disponible:", err);
+      return NextResponse.json({ error: "El servidor no está configurado para registrar pedidos" }, { status: 500 });
+    }
+    let cupon: string | undefined;
+    let descuento = 0;
+    if (clean(body?.cupon, 40)) {
+      const c = await checkCoupon(sdb, body.cupon, email);
+      if (!c.ok) return NextResponse.json({ error: c.error }, { status: 400 });
+      cupon = c.codigo;
+      descuento = applyDiscount(subtotal, c.porcentaje);
+    }
+    const total = subtotal - descuento;
+    const orderId = `PT-${Date.now()}`;
+
+    const origin = process.env.NEXT_PUBLIC_SITE_URL ?? req.nextUrl.origin;
+    // Bold solo acepta callbacks https: en localhost se omite y, tras pagar, el cliente se queda en la página de Bold
+    const callback = origin.startsWith("https://") ? `${origin}/checkout/respuesta?orderId=${orderId}` : undefined;
+
+    const res = await fetch(BOLD_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `x-api-key ${apiKey}` },
+      body: JSON.stringify({
+        amount_type: "CLOSE",
+        amount: { currency: "COP", total_amount: total, tip_amount: 0 },
+        description: `Pedido ${orderId} (${items.length} ${items.length === 1 ? "producto" : "productos"})`,
+        ...(callback && { callback_url: callback }),
+        ...(email && { payer_email: email }),
+      }),
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      console.error("Error de Bold API:", res.status, JSON.stringify(data));
+      return NextResponse.json(
+        { error: data.errors?.[0]?.message || data.message || "Error al conectar con Bold" },
+        { status: 502 },
+      );
+    }
+
+    const url = data.payload?.url;
+    if (!url) {
+      console.error("Bold no devolvió URL:", JSON.stringify(data));
+      return NextResponse.json({ error: "No se pudo generar el enlace de pago" }, { status: 500 });
+    }
+
+    // Se registra el pedido como Pendiente para que aparezca en el panel de administración
+    try {
+      await setDoc(doc(sdb, "pedidos", orderId), {
+        orderId,
+        cliente,
+        items,
+        subtotal,
+        descuento,
+        ...(cupon && { cupon }),
+        total,
+        metodoPago: "Bold",
+        estado: "Pendiente",
+        boldUrl: url,
+        ...(typeof data.payload?.payment_link === "string" && { boldLinkId: data.payload.payment_link }),
+        fechaCreacion: serverTimestamp(),
+        fechaTexto: new Date().toLocaleString("es-CO", { timeZone: "America/Bogota" }),
+      });
+    } catch (err) {
+      console.error("No se pudo guardar el pedido en Firestore:", err);
+      return NextResponse.json({ error: "No se pudo registrar el pedido. Inténtalo de nuevo." }, { status: 500 });
+    }
+
+    return NextResponse.json({ url, orderId });
+  } catch (err) {
+    console.error("Error interno en checkout de Bold:", err);
+    return NextResponse.json({ error: "Error procesando la solicitud de pago" }, { status: 500 });
+  }
+}

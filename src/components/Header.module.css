@@ -1,0 +1,169 @@
+/* Valores copiados de .pilatos21-header-custom-0-x-* y de los iconos icomoon del tema */
+.headerWrapper {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: #fff;
+  width: 100%;
+  border-bottom: 1px solid #ececec;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+.mainRow {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 620px) 1fr;
+  align-items: center;
+  column-gap: 24px;
+  padding: 12px 32px;
+}
+.headerLogoArea { grid-column: 1; justify-self: start; min-width: 0; display: flex; align-items: center; }
+.logoLink { display: block; padding: 1rem 1.5rem; line-height: 0; }
+.logo { display: block; width: 200px; height: auto; }
+.searchArea { grid-column: 2; min-width: 0; }
+.headerActionsArea {
+  grid-column: 3;
+  justify-self: end;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-right: 9%;
+}
+.iconButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.25rem;
+  background: transparent;
+  cursor: pointer;
+  font-family: icomoon;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1;
+  color: #000;
+  -webkit-font-smoothing: antialiased;
+}
+.iconButton:hover { background: transparent; }
+.loginIcon::before { content: "\e921"; color: #000; font-size: 1.1rem; font-weight: 700; }
+
+.navRow {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 8px 32px;
+  border-top: 1px solid #ebebeb;
+}
+.menuArea { display: flex; justify-content: center; align-items: center; }
+.menuWrapper { position: relative; width: 100%; display: flex; justify-content: center; }
+.menuList { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 36px; }
+.menuItem { position: static; }
+.menuLink {
+  display: inline-block;
+  padding: 14px 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #1a1a1a;
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+  transition: border-color 0.15s ease;
+}
+.menuItem:hover .menuLink,
+.menuLink:focus { border-bottom-color: #f5c518; outline: none; }
+.menuLinkImg { height: auto; width: 90px; object-fit: contain; display: block; }
+
+.offersArea {
+  position: absolute;
+  right: 32px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+}
+.offersButton {
+  position: relative;
+  overflow: hidden;
+  display: inline-block;
+  margin: 0;
+  font-weight: 700;
+  border: 0.5px solid #000;
+  padding: 5px 12px;
+  font-size: 14px;
+  color: #000;
+  text-decoration: none;
+  z-index: 1;
+  animation: textToWhite 6s ease-in-out infinite;
+}
+.offersButton::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 0;
+  height: 100%;
+  background-color: #000;
+  z-index: -1;
+  animation: fillRightToLeft 6s ease-in-out infinite;
+}
+@keyframes textToWhite { 0%, 100% { color: #000; } 50% { color: #fff; } }
+@keyframes fillRightToLeft { 0%, 100% { width: 0; } 50% { width: 100%; } }
+
+.menuToggle { display: none; }
+.mobileNav { display: none; }
+
+@media (max-width: 1100px) {
+  .navRow { padding: 0 16px; justify-content: flex-start; overflow-x: auto; }
+  .offersArea { display: none; }
+  .menuList { gap: 20px; white-space: nowrap; }
+}
+
+/* Móvil: logo + carrito + hamburguesa en la primera fila, buscador (píldora) en la segunda; el menú pasa a la hamburguesa */
+@media (max-width: 768px) {
+  .mainRow {
+    grid-template-columns: 1fr auto auto;
+    grid-template-areas: "logo cart menu" "search search search";
+    row-gap: 4px;
+    column-gap: 4px;
+    padding: 4px 16px 12px;
+  }
+  .headerLogoArea { grid-area: logo; }
+  .headerActionsArea { grid-area: cart; margin-right: 0; gap: 0; }
+  .searchArea { grid-area: search; }
+  .loginIcon { display: none; }
+  .logoLink { padding: 0.25rem 0; }
+  .logo { width: 170px; }
+  .navRow { display: none; }
+  .menuToggle {
+    grid-area: menu;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  .mobileNav {
+    display: block;
+    grid-column: 1 / -1;
+    border-top: 1px solid #ebebeb;
+    margin-top: 8px;
+  }
+  .mobileNav ul { list-style: none; margin: 0; padding: 0; }
+  .mobileNav a {
+    display: flex;
+    align-items: center;
+    padding: 14px 4px;
+    border-bottom: 1px solid #ebebeb;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #1a1a1a;
+    text-decoration: none;
+  }
+}
