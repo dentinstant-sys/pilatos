@@ -1,0 +1,96 @@
+/* Estilos de la home. Medidas tomadas del CSS de pilatos.com (breakpoints 768 / 1024) */
+.img { display: block; width: 100%; height: auto; border: 0; }
+.block { display: block; line-height: 0; }
+.onlyMob { display: none; }
+@media (max-width: 768px) {
+  .onlyDesk { display: none; }
+  .onlyMob { display: block; }
+}
+
+/* Banner principal */
+.hero { position: relative; width: 100%; overflow: hidden; }
+.heroTrack { display: flex; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+.heroSlide { flex: 0 0 100%; display: block; line-height: 0; }
+.dots { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; gap: 8px; }
+.dot, .dotOn { width: 9px; height: 9px; padding: 0; border-radius: 50%; border: 1px solid #fff; background: transparent; cursor: pointer; }
+.dotOn { background: #fff; }
+
+/* Hombre / Mujer */
+.deps { display: flex; gap: 15px; margin: 0 15px 15px; }
+.dep { flex: 1 1 0; display: block; line-height: 0; min-width: 0; }
+@media (max-width: 768px) {
+  .deps { gap: 8px; margin: 0 6px 15px; }
+}
+
+/* Categorías: fila deslizable */
+.cats {
+  display: flex;
+  gap: 24px;
+  max-width: 1600px;
+  margin: 10px auto 0;
+  padding: 0 12px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+.cats::-webkit-scrollbar { display: none; }
+.cat { flex: 0 0 291px; max-width: 291px; scroll-snap-align: start; display: block; line-height: 0; }
+@media (max-width: 1366px) { .cats { gap: 24px; } }
+@media (max-width: 1024px) { .cats { gap: 16px; } }
+@media (max-width: 768px) {
+  .cats { gap: 8px; padding: 0 6px; }
+  .cat { flex-basis: 31%; max-width: none; }
+}
+
+/* Títulos de sección */
+.title {
+  margin: 0;
+  padding: 1.5rem 1rem 0.5rem;
+  text-align: center;
+  font-weight: 800;
+  font-size: 25px;
+  line-height: 1.1;
+  letter-spacing: 0.03em;
+  color: #000;
+}
+@media (max-width: 739px) { .title { font-size: 19px; line-height: 19px; } }
+
+/* Promesas: rastreo, envíos y cambios */
+.promesas { display: flex; justify-content: center; gap: 1rem; width: 80%; margin: 1rem auto 2rem; padding: 1rem 0.6rem; }
+.promesa {
+  flex: 1 1 0;
+  max-width: 360px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  height: 80px;
+  padding: 0.7rem;
+  border-radius: 10px;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.1);
+  font-size: 12px;
+  color: #000;
+  text-decoration: none;
+}
+.promesa img { width: 40px; height: 40px; object-fit: contain; }
+@media (max-width: 768px) {
+  .promesas { width: 94%; gap: 0.5rem; padding: 1rem 0; }
+  .promesa { flex-direction: column; gap: 10px; height: 130px; font-size: 10px; text-align: center; }
+  .promesa img { width: 30px; height: 30px; }
+}
+
+/* Marcas destacadas */
+.marcas { display: flex; gap: 15px; width: 90%; margin: 0 auto 50px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
+.marcas::-webkit-scrollbar { display: none; }
+.marca { flex: 0 0 auto; width: clamp(200px, 30vw, 505px); scroll-snap-align: start; display: block; line-height: 0; }
+@media (max-width: 768px) { .marca { width: 62vw; } }
+
+/* Texto SEO */
+.seo { max-width: 1100px; margin: 0 auto; padding: 1rem 1rem 2rem; text-align: center; }
+.seo h1 { margin: 0.3rem 0 0; font-weight: 700; font-size: 13px; line-height: 28px; color: rgba(0, 0, 0, 0.2); }
+.seo p { margin: 0; font-size: 12px; line-height: 1.5; color: rgba(0, 0, 0, 0.4); }
+
+/* Productos destacados */
+.shelf { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; max-width: 1600px; margin: 0 auto; padding: 0 15px 30px; }
+@media (min-width: 1024px) { .shelf { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 768px) { .shelf { gap: 8px; padding: 0 6px 24px; } }

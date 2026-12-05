@@ -1,0 +1,52 @@
+{
+  "cinta": {
+    "desktop": [{ "img": "/images/home/cinta.jpg", "href": "/rastrea-guia", "alt": "Rastrea tu guía aquí" }],
+    "mobile": []
+  },
+  "hero": {
+    "desktop": [{ "img": "/images/home/hero-1.jpg", "href": "/productos?orden=descuento", "alt": "Black Days hasta 70% OFF" }],
+    "mobile": []
+  },
+  "descuento": {
+    "desktop": [{ "img": "/images/home/descuento.jpg", "href": "/productos", "alt": "Marcas exclusivas online" }],
+    "mobile": []
+  },
+  "departamentos": {
+    "desktop": [
+      { "img": "/images/home/dep-hombre.jpg", "href": "/productos", "alt": "Hombre" },
+      { "img": "/images/home/dep-mujer.jpg", "href": "/productos", "alt": "Mujer" }
+    ],
+    "mobile": []
+  },
+  "categorias": {
+    "desktop": [
+      { "img": "/images/home/cat-accesorios.jpg", "href": "/productos?categoria=Gorras,Morrales,Medias,Billeteras,Gorros,Otros%20Accesorios", "alt": "Accesorios" },
+      { "img": "/images/home/cat-buzos.png", "href": "/productos?categoria=Buzos,Chaquetas", "alt": "Buzos y Chaquetas" },
+      { "img": "/images/home/cat-camisetas.jpg", "href": "/productos?categoria=Camisetas,Polos", "alt": "Camisetas" },
+      { "img": "/images/home/cat-jeans.jpg", "href": "/productos?categoria=Jeans", "alt": "Jeans" },
+      { "img": "/images/home/cat-tenis.jpg", "href": "/productos?categoria=Tenis", "alt": "Tenis" }
+    ],
+    "mobile": []
+  },
+  "tituloLooks": "Xmas Market, new addictions",
+  "promesas": [
+    { "img": "/images/home/promesa-rastrea.png", "href": "/rastrea-guia", "texto": "Rastrea tu pedido aquí" },
+    { "img": "/images/home/promesa-entregas.png", "href": "/productos", "texto": "Envíos gratis a partir de $400.000" },
+    { "img": "/images/home/promesa-cambios.png", "href": "/reversso", "texto": "Haz tus cambios y devoluciones aquí" }
+  ],
+  "tituloMarcas": "MARCAS DESTACADAS",
+  "marcas": {
+    "desktop": [
+      { "img": "/images/home/marca-oakley.jpg", "href": "/productos?marca=Oakley", "alt": "Oakley" },
+      { "img": "/images/home/marca-replay.jpg", "href": "/productos?marca=Replay", "alt": "Replay" },
+      { "img": "/images/home/marca-diesel.png", "href": "/productos?marca=Diesel", "alt": "Diesel" }
+    ],
+    "mobile": []
+  },
+  "devolucion": {
+    "desktop": [{ "img": "/images/home/devolucion.png", "href": "/reversso", "alt": "Cambios y devoluciones" }],
+    "mobile": []
+  },
+  "h1": "Pilatos: tienda online de ropa, calzado y accesorios de marca",
+  "seo": "En Pilatos encuentras un marketplace de ropa en Colombia con marcas internacionales y colecciones exclusivas para hombre y mujer. Desde looks urbanos y streetwear, hasta propuestas clásicas y vanguardistas, aquí puedes crear outfits auténticos con ropa, tenis, bolsos y accesorios originales. Somos distribuidores autorizados de marcas como Diesel, Replay, Superdry, Vans, Kipling, Girbaud y más, garantizando calidad y estilo en cada prenda. Compra en nuestra tienda de ropa online y recibe tus favoritos en casa con toda la confianza de Pilatos Colombia."
+}
