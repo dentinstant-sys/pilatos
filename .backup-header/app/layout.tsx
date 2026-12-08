@@ -11,7 +11,7 @@ const mulish = Mulish({
 });
 
 export const metadata: Metadata = {
-  title: "Tienda | Prueba técnica",
+  title: "Pilatos",
   description: "Tienda online con catálogo, filtros y carrito.",
 };
 
@@ -24,7 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <CartDrawer />
         <footer className="mt-16 border-t border-neutral-200 py-8 text-center text-xs text-neutral-500">
-          Proyecto de prueba técnica · Catálogo de ejemplo
+          Pilatos
         </footer>
       </body>
     </html>

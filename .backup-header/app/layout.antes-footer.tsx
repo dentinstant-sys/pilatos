@@ -36,7 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <CartDrawer />
         <FloatingWidgets picks={picks} />
         <footer className="mt-16 border-t border-neutral-200 py-8 text-center text-xs text-neutral-500">
-          Proyecto de prueba técnica · Catálogo de ejemplo
+         Pilatos
         </footer>
       </body>
     </html>

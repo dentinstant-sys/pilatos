@@ -15,7 +15,7 @@ const mulish = Mulish({
 });
 
 export const metadata: Metadata = {
-  title: "Tienda | Prueba técnica",
+  title: "Pilatos",
   description: "Tienda online con catálogo, filtros y carrito.",
 };
 

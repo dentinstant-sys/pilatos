@@ -530,7 +530,7 @@ export const PAGES: Record<string, InfoPageData> = {
    },
    {
     "t": "p",
-    "text": "· Solicitar prueba de la autorización otorgada a la Compañía como responsables del Tratamiento salvo cuando expresamente se exceptúe como requisito para el Tratamiento;"
+    "text": "· Pilatos de la autorización otorgada a la Compañía como responsables del Tratamiento salvo cuando expresamente se exceptúe como requisito para el Tratamiento;"
    },
    {
     "t": "p",
@@ -662,7 +662,7 @@ export const PAGES: Record<string, InfoPageData> = {
    },
    {
     "t": "p",
-    "text": "· Adelantar pruebas de selección, competencias y habilidades, visitas domiciliarias, evaluaciones técnicas y todas las otras evaluaciones que se estimen convenientes con el fin de identificar la pertinencia de la selección del candidato."
+    "text": "· Pilatos"
    },
    {
     "t": "p",
