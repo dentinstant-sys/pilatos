@@ -9,16 +9,6 @@ import { applyDiscount } from "@/lib/discount";
 import { DEPARTAMENTOS, DOC_TYPES, ciudadesDe } from "@/lib/geo";
 import { SHIPPING_OPTIONS, shippingPrice } from "@/lib/shipping";
 
-declare global {
-  interface Window {
-    fbq?: (
-      action: "track" | "trackCustom" | "init",
-      eventName: string,
-      params?: Record<string, unknown>
-    ) => void;
-  }
-}
-
 const field = "w-full rounded border border-neutral-300 bg-white px-3 py-2";
 const label = "mb-1 block text-sm font-medium";
 
