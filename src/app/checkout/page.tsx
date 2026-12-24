@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/store/cart-store";
 import { countItems, subtotal } from "@/lib/cart";
@@ -9,9 +9,19 @@ import { applyDiscount } from "@/lib/discount";
 import { DEPARTAMENTOS, DOC_TYPES, ciudadesDe } from "@/lib/geo";
 import { SHIPPING_OPTIONS, shippingPrice } from "@/lib/shipping";
 
+declare global {
+  interface Window {
+    fbq?: (
+      action: "track" | "trackCustom" | "init",
+      eventName: string,
+      params?: Record<string, unknown>
+    ) => void;
+  }
+}
+
 const field = "w-full rounded border border-neutral-300 bg-white px-3 py-2";
 const label = "mb-1 block text-sm font-medium";
-//final
+
 // Checkout: datos de envío y de facturación; el pago se hace en Bold (link de pago creado en /api/checkout/bold).
 // El carrito se vacía en /checkout/respuesta solo si el pago fue aprobado.
 export default function CheckoutPage() {
@@ -26,11 +36,34 @@ export default function CheckoutPage() {
   const [applied, setApplied] = useState<{ codigo: string; porcentaje: number } | null>(null);
   const [couponMsg, setCouponMsg] = useState<string | null>(null);
 
+  const hasTrackedCheckout = useRef(false);
+
   const sub = subtotal(items);
   const discount = applied ? applyDiscount(sub, applied.porcentaje) : 0;
   const envio = SHIPPING_OPTIONS.find((o) => o.id === envioId) ?? SHIPPING_OPTIONS[0];
   const shipping = shippingPrice(envio, sub);
   const payTotal = sub - discount + shipping;
+
+  // Dispara InitiateCheckout una sola vez al entrar al checkout con productos en el carrito
+  useEffect(() => {
+    if (items.length === 0 || hasTrackedCheckout.current) return;
+    if (typeof window === "undefined" || typeof window.fbq !== "function") return;
+
+    hasTrackedCheckout.current = true;
+
+    window.fbq("track", "InitiateCheckout", {
+      value: payTotal,
+      currency: "COP",
+      num_items: countItems(items),
+      content_ids: items.map((i) => i.skuId),
+      contents: items.map((i) => ({
+        id: i.skuId,
+        quantity: i.quantity,
+        item_price: i.price,
+      })),
+      content_type: "product",
+    });
+  }, [items, payTotal]);
 
   if (items.length === 0) {
     return (

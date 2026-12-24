@@ -8,6 +8,7 @@ import { Footer } from "@/components/Footer";
 import { FloatingWidgets } from "@/components/FloatingWidgets";
 import { getAllProducts } from "@/lib/products";
 import { Mulish } from "next/font/google";
+import MetaPixel from "@/components/MetaPixel";
 
 const mulish = Mulish({
   subsets: ["latin"],
@@ -37,6 +38,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <TopBar />
         <Header />
         {children}
+        <MetaPixel />
         <CartDrawer />
         <FloatingWidgets picks={picks} />
         <Footer />
