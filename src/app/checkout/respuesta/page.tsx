@@ -6,17 +6,6 @@ import { useSearchParams } from "next/navigation";
 import { useCart } from "@/store/cart-store";
 import { countItems, subtotal } from "@/lib/cart";
 
-declare global {
-  interface Window {
-    fbq?: (
-      action: "track" | "trackCustom" | "init",
-      eventName: string,
-      params?: Record<string, unknown>,
-      options?: { eventID?: string }
-    ) => void;
-  }
-}
-
 const MESSAGES: Record<string, { title: string; text: string }> = {
   approved: { title: "¡Pago aprobado!", text: "Recibimos tu pago. Gracias por tu compra." },
   pending: { title: "Pago en proceso", text: "Tu pago está pendiente de confirmación." },
@@ -49,24 +38,19 @@ function Respuesta() {
       typeof window !== "undefined" && Boolean(window.sessionStorage.getItem(storageKey));
 
     if (!alreadyTracked && typeof window !== "undefined" && typeof window.fbq === "function" && items.length > 0) {
-      window.fbq(
-        "track",
-        "Purchase",
-        {
-          value: subtotal(items),
-          currency: "COP",
-          num_items: countItems(items),
-          content_ids: items.map((i) => i.skuId),
-          contents: items.map((i) => ({
-            id: i.skuId,
-            quantity: i.quantity,
-            item_price: i.price,
-          })),
-          content_type: "product",
-          ...(orderId ? { order_id: orderId } : {}),
-        },
-        orderId ? { eventID: orderId } : undefined
-      );
+      window.fbq("track", "Purchase", {
+        value: subtotal(items),
+        currency: "COP",
+        num_items: countItems(items),
+        content_ids: items.map((i) => i.skuId),
+        contents: items.map((i) => ({
+          id: i.skuId,
+          quantity: i.quantity,
+          item_price: i.price,
+        })),
+        content_type: "product",
+        ...(orderId ? { order_id: orderId } : {}),
+      });
 
       window.sessionStorage.setItem(storageKey, "1");
     }
